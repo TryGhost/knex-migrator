@@ -290,6 +290,47 @@ describe('Unit: _rollback', function () {
             });
     });
 
+    it('aborts when the failed run executed an irreversible migration', function () {
+        const knexMigrator = new KnexMigrator({
+            knexMigratorConfig: {
+                database: {},
+                migrationPath: 'location',
+                currentVersion: '3.0',
+            },
+        });
+
+        const tasks = [
+            {
+                up: sinon.stub(),
+                down: sinon.stub().resolves(),
+                name: '1-something',
+            },
+            {
+                config: { irreversible: true },
+                up: sinon.stub(),
+                down: sinon.stub().resolves(),
+                name: '2-something',
+            },
+        ];
+
+        sinon.stub(utils, 'readTasks').returns(tasks);
+
+        return knexMigrator
+            ._rollback({
+                version: '2.31',
+                executedTasks: tasks,
+            })
+            .then(function () {
+                expect.unreachable();
+            })
+            .catch((err) => {
+                expect(err.errorType).toEqual('IrreversibleMigrationError');
+                expect(utils.readTasks.called).toEqual(false);
+                expect(tasks[0].down.called).toEqual(false);
+                expect(tasks[1].down.called).toEqual(false);
+            });
+    });
+
     it('only rolls back tasks the failed run executed', function () {
         const knexMigrator = new KnexMigrator({
             knexMigratorConfig: {

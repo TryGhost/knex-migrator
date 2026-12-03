@@ -347,7 +347,11 @@ describe('KnexMigrator', function () {
         });
 
         describe('executedTasks', function () {
-            function migrateFailingTask(task, options) {
+            function runInTransaction(connection, cb) {
+                return cb({});
+            }
+
+            function migrateFailingTask(task, options, createTransaction = runInTransaction) {
                 const knexMigrator = createKnexMigrator();
                 const executedTasks = [];
                 knexMigrator.connection = createDeleteChain;
@@ -355,9 +359,7 @@ describe('KnexMigrator', function () {
                 sinon.stub(utils, 'readTasks').returns([task]);
                 sinon.stub(knexMigrator, '_beforeEach').resolves();
                 sinon.stub(knexMigrator, '_afterEach').resolves();
-                sinon.stub(database, 'createTransaction').callsFake(function (connection, cb) {
-                    return cb({});
-                });
+                sinon.stub(database, 'createTransaction').callsFake(createTransaction);
 
                 return knexMigrator
                     ._migrateTo({
@@ -407,6 +409,26 @@ describe('KnexMigrator', function () {
                 };
 
                 expect(await migrateFailingTask(task)).toEqual([]);
+            });
+
+            it('does not collect a transactional task whose transaction did not commit', async function () {
+                const task = {
+                    name: '1-test.js',
+                    config: { transaction: true },
+                    up: sinon.stub().resolves(),
+                };
+
+                const executedTasks = await migrateFailingTask(
+                    task,
+                    {},
+                    async function (connection, cb) {
+                        await cb({});
+                        throw new Error('commit failed');
+                    },
+                );
+
+                expect(task.up.calledOnce).toEqual(true);
+                expect(executedTasks).toEqual([]);
             });
 
             it('collects a transactional task when the afterEach hook failed', async function () {
@@ -679,6 +701,99 @@ describe('KnexMigrator', function () {
                     delete global.__kmShutdownHook;
                     fs.rmSync(migrationRoot, { recursive: true, force: true });
                 });
+        });
+
+        describe('rollback', function () {
+            function createFailingMigrator(migrateTo) {
+                const knexMigrator = createKnexMigrator();
+
+                sinon.stub(database, 'connect').returns(createDestroyableConnection());
+                sinon.stub(database, 'ensureConnectionWorks').resolves();
+                sinon.stub(migrations, 'run').resolves();
+                sinon.stub(locking, 'lock').resolves();
+                sinon.stub(locking, 'unlock').resolves();
+                sinon.stub(logging, 'info');
+                sinon.stub(knexMigrator, '_integrityCheck').resolves({
+                    '1.0': { expected: 2, actual: 1 },
+                    1.1: { expected: 1, actual: 0 },
+                });
+                sinon.stub(knexMigrator, '_migrateTo').callsFake(migrateTo);
+                sinon.stub(knexMigrator, '_rollback').resolves();
+
+                return knexMigrator;
+            }
+
+            it('rolls back every migrated version with the tasks it executed', async function () {
+                const executed = { name: '2-executed.js' };
+                const failed = { name: '1-failed.js' };
+                const err = new errors.MigrationScriptError({ message: 'boom' });
+                const knexMigrator = createFailingMigrator(async function (options) {
+                    if (options.version === '1.0') {
+                        options.executedTasks.push(executed);
+                        return;
+                    }
+
+                    options.executedTasks.push(failed);
+                    throw err;
+                });
+
+                await expect(knexMigrator.migrate()).rejects.toBe(err);
+
+                expect(knexMigrator._rollback.args).toEqual([
+                    [{ version: '1.1', executedTasks: [failed] }],
+                    [{ version: '1.0', executedTasks: [executed] }],
+                ]);
+                expect(locking.unlock.calledOnce).toEqual(true);
+            });
+
+            it('rethrows the migration error when it is not a Ghost error', async function () {
+                const err = new Error('Cannot find module');
+                const knexMigrator = createFailingMigrator(async function () {
+                    throw err;
+                });
+
+                await expect(knexMigrator.migrate()).rejects.toBe(err);
+
+                expect(logging.info.calledWith('Rollback was successful.')).toEqual(true);
+                expect(locking.unlock.calledOnce).toEqual(true);
+            });
+
+            it('warns when the rollback was aborted and rethrows the migration error', async function () {
+                const err = new errors.MigrationScriptError({ message: 'boom' });
+                const knexMigrator = createFailingMigrator(async function () {
+                    throw err;
+                });
+
+                sinon.stub(logging, 'warn');
+                knexMigrator._rollback.rejects(
+                    new errors.IrreversibleMigrationError({ message: 'Unable to rollback' }),
+                );
+
+                await expect(knexMigrator.migrate()).rejects.toBe(err);
+
+                expect(logging.warn.calledWith('Rollback was aborted: Unable to rollback')).toEqual(
+                    true,
+                );
+                expect(logging.info.calledWith('Rollback was successful.')).toEqual(false);
+                expect(locking.unlock.calledOnce).toEqual(true);
+            });
+
+            it('reports a failed rollback', async function () {
+                const knexMigrator = createFailingMigrator(async function () {
+                    throw new errors.MigrationScriptError({ message: 'boom' });
+                });
+
+                knexMigrator._rollback.rejects(new Error('down failed'));
+
+                await expect(knexMigrator.migrate()).rejects.toMatchObject({
+                    errorType: 'RollbackError',
+                    message: 'down failed',
+                    context: 'OuterError: boom',
+                });
+
+                expect(logging.info.calledWith('Rollback was successful.')).toEqual(false);
+                expect(locking.unlock.calledOnce).toEqual(true);
+            });
         });
 
         it('passes through migration lock errors without rollback', function () {
