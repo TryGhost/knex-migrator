@@ -345,6 +345,127 @@ describe('KnexMigrator', function () {
                     expect(err.message).toEqual('boom');
                 });
         });
+
+        describe('executedTasks', function () {
+            function runInTransaction(connection, cb) {
+                return cb({});
+            }
+
+            function migrateFailingTask(task, options, createTransaction = runInTransaction) {
+                const knexMigrator = createKnexMigrator();
+                const executedTasks = [];
+                knexMigrator.connection = createDeleteChain;
+
+                sinon.stub(utils, 'readTasks').returns([task]);
+                sinon.stub(knexMigrator, '_beforeEach').resolves();
+                sinon.stub(knexMigrator, '_afterEach').resolves();
+                sinon.stub(database, 'createTransaction').callsFake(createTransaction);
+
+                return knexMigrator
+                    ._migrateTo({
+                        version: '1.0',
+                        executedTasks: executedTasks,
+                        ...options,
+                    })
+                    .then(function () {
+                        expect.unreachable();
+                    })
+                    .catch(function (err) {
+                        expect(err).toBeInstanceOf(errors.MigrationScriptError);
+                        return executedTasks;
+                    });
+            }
+
+            function createLongKeyError() {
+                const err = new Error(
+                    'Specified key was too long for index `table_name`.`idx_name`.`field_name`',
+                );
+                err.code = 'ER_TOO_LONG_KEY';
+                return err;
+            }
+
+            it('does not collect a task whose beforeEach hook failed', async function () {
+                const task = { name: '1-test.js', up: sinon.stub().resolves() };
+
+                const executedTasks = await migrateFailingTask(task, {
+                    hooks: { beforeEach: sinon.stub().rejects(new Error('boom')) },
+                });
+
+                expect(task.up.called).toEqual(false);
+                expect(executedTasks).toEqual([]);
+            });
+
+            it('collects a failed task which did not run in a transaction', async function () {
+                const task = { name: '1-test.js', up: sinon.stub().rejects(new Error('boom')) };
+
+                expect(await migrateFailingTask(task)).toEqual([task]);
+            });
+
+            it('does not collect a failed task which ran in a transaction', async function () {
+                const task = {
+                    name: '1-test.js',
+                    config: { transaction: true },
+                    up: sinon.stub().rejects(new Error('boom')),
+                };
+
+                expect(await migrateFailingTask(task)).toEqual([]);
+            });
+
+            it('does not collect a transactional task whose transaction did not commit', async function () {
+                const task = {
+                    name: '1-test.js',
+                    config: { transaction: true },
+                    up: sinon.stub().resolves(),
+                };
+
+                const executedTasks = await migrateFailingTask(
+                    task,
+                    {},
+                    async function (connection, cb) {
+                        await cb({});
+                        throw new Error('commit failed');
+                    },
+                );
+
+                expect(task.up.calledOnce).toEqual(true);
+                expect(executedTasks).toEqual([]);
+            });
+
+            it('collects a transactional task when the afterEach hook failed', async function () {
+                const task = {
+                    name: '1-test.js',
+                    config: { transaction: true },
+                    up: sinon.stub().resolves(),
+                };
+
+                const executedTasks = await migrateFailingTask(task, {
+                    hooks: { afterEach: sinon.stub().rejects(new Error('boom')) },
+                });
+
+                expect(executedTasks).toEqual([task]);
+            });
+
+            it('collects a transactional task which failed with a long key error', async function () {
+                const task = {
+                    name: '1-test.js',
+                    config: { transaction: true },
+                    up: sinon.stub().rejects(createLongKeyError()),
+                };
+
+                expect(await migrateFailingTask(task)).toEqual([task]);
+            });
+
+            it('does not collect a task whose beforeEach hook failed with a long key error', async function () {
+                const task = { name: '1-test.js', up: sinon.stub().resolves() };
+
+                const executedTasks = await migrateFailingTask(task, {
+                    hooks: { beforeEach: sinon.stub().rejects(createLongKeyError()) },
+                });
+
+                expect(task.up.called).toEqual(false);
+                expect(executedTasks).toEqual([]);
+            });
+        });
     });
 
     describe('_integrityCheck', function () {
@@ -580,6 +701,99 @@ describe('KnexMigrator', function () {
                     delete global.__kmShutdownHook;
                     fs.rmSync(migrationRoot, { recursive: true, force: true });
                 });
+        });
+
+        describe('rollback', function () {
+            function createFailingMigrator(migrateTo) {
+                const knexMigrator = createKnexMigrator();
+
+                sinon.stub(database, 'connect').returns(createDestroyableConnection());
+                sinon.stub(database, 'ensureConnectionWorks').resolves();
+                sinon.stub(migrations, 'run').resolves();
+                sinon.stub(locking, 'lock').resolves();
+                sinon.stub(locking, 'unlock').resolves();
+                sinon.stub(logging, 'info');
+                sinon.stub(knexMigrator, '_integrityCheck').resolves({
+                    '1.0': { expected: 2, actual: 1 },
+                    1.1: { expected: 1, actual: 0 },
+                });
+                sinon.stub(knexMigrator, '_migrateTo').callsFake(migrateTo);
+                sinon.stub(knexMigrator, '_rollback').resolves();
+
+                return knexMigrator;
+            }
+
+            it('rolls back every migrated version with the tasks it executed', async function () {
+                const executed = { name: '2-executed.js' };
+                const failed = { name: '1-failed.js' };
+                const err = new errors.MigrationScriptError({ message: 'boom' });
+                const knexMigrator = createFailingMigrator(async function (options) {
+                    if (options.version === '1.0') {
+                        options.executedTasks.push(executed);
+                        return;
+                    }
+
+                    options.executedTasks.push(failed);
+                    throw err;
+                });
+
+                await expect(knexMigrator.migrate()).rejects.toBe(err);
+
+                expect(knexMigrator._rollback.args).toEqual([
+                    [{ version: '1.1', executedTasks: [failed] }],
+                    [{ version: '1.0', executedTasks: [executed] }],
+                ]);
+                expect(locking.unlock.calledOnce).toEqual(true);
+            });
+
+            it('rethrows the migration error when it is not a Ghost error', async function () {
+                const err = new Error('Cannot find module');
+                const knexMigrator = createFailingMigrator(async function () {
+                    throw err;
+                });
+
+                await expect(knexMigrator.migrate()).rejects.toBe(err);
+
+                expect(logging.info.calledWith('Rollback was successful.')).toEqual(true);
+                expect(locking.unlock.calledOnce).toEqual(true);
+            });
+
+            it('warns when the rollback was aborted and rethrows the migration error', async function () {
+                const err = new errors.MigrationScriptError({ message: 'boom' });
+                const knexMigrator = createFailingMigrator(async function () {
+                    throw err;
+                });
+
+                sinon.stub(logging, 'warn');
+                knexMigrator._rollback.rejects(
+                    new errors.IrreversibleMigrationError({ message: 'Unable to rollback' }),
+                );
+
+                await expect(knexMigrator.migrate()).rejects.toBe(err);
+
+                expect(logging.warn.calledWith('Rollback was aborted: Unable to rollback')).toEqual(
+                    true,
+                );
+                expect(logging.info.calledWith('Rollback was successful.')).toEqual(false);
+                expect(locking.unlock.calledOnce).toEqual(true);
+            });
+
+            it('reports a failed rollback', async function () {
+                const knexMigrator = createFailingMigrator(async function () {
+                    throw new errors.MigrationScriptError({ message: 'boom' });
+                });
+
+                knexMigrator._rollback.rejects(new Error('down failed'));
+
+                await expect(knexMigrator.migrate()).rejects.toMatchObject({
+                    errorType: 'RollbackError',
+                    message: 'down failed',
+                    context: 'OuterError: boom',
+                });
+
+                expect(logging.info.calledWith('Rollback was successful.')).toEqual(false);
+                expect(locking.unlock.calledOnce).toEqual(true);
+            });
         });
 
         it('passes through migration lock errors without rollback', function () {
