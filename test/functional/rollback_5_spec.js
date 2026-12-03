@@ -59,7 +59,7 @@ describe('knex-migrator rollback (on migrate, previously applied migrations)', f
     });
 
     beforeAll(function () {
-        return knexMigrator.reset();
+        return knexMigrator.reset({ force: true });
     });
 
     beforeAll(function () {
@@ -115,6 +115,36 @@ describe('knex-migrator rollback (on migrate, previously applied migrations)', f
 
         await expect(knexMigrator.migrate()).rejects.toMatchObject({
             help: 'Error occurred while executing the following migration: 1-broken.js',
+        });
+
+        expect(await userNames()).toEqual(['first']);
+        expect(await migrationNames()).toEqual(['1.0/1-first.js']);
+    });
+
+    it('rolls back a transactional migration the failed run committed', async function () {
+        writeMigration('1.1', '0-transactional.js', {
+            ...insertUser('transactional'),
+            transaction: true,
+        });
+
+        await expect(knexMigrator.migrate()).rejects.toMatchObject({
+            help: 'Error occurred while executing the following migration: 1-broken.js',
+        });
+
+        expect(await userNames()).toEqual(['first']);
+        expect(await migrationNames()).toEqual(['1.0/1-first.js']);
+    });
+
+    it('does not roll back a failed migration which ran in a transaction', async function () {
+        fs.unlinkSync(path.join(versionsFolder, '1.1', '1-broken.js'));
+        writeMigration('1.1', '1-broken-transactional.js', {
+            up: broken.up,
+            down: 'DELETE FROM users;',
+            transaction: true,
+        });
+
+        await expect(knexMigrator.migrate()).rejects.toMatchObject({
+            help: 'Error occurred while executing the following migration: 1-broken-transactional.js',
         });
 
         expect(await userNames()).toEqual(['first']);

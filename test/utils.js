@@ -32,19 +32,28 @@ exports.writeMigratorConfig = function writeMigratorConfig(options) {
 
 exports.generateMigrationScript = function (options) {
     let up = options.up,
-        down = options.down;
+        down = options.down,
+        connection = options.transaction ? 'transacting' : 'connection';
 
     let script =
         'module.exports.up = function something(options) {' +
-        'return options.connection.raw(' +
+        'return options.' +
+        connection +
+        '.raw(' +
         JSON.stringify(up) +
         ');' +
         '};';
 
+    if (options.transaction) {
+        script += 'module.exports.config = { transaction: true };';
+    }
+
     if (options.down) {
         script +=
             'module.exports.down = function something(options) {' +
-            'return options.connection.raw(' +
+            'return options.' +
+            connection +
+            '.raw(' +
             JSON.stringify(down) +
             ');' +
             '};';
