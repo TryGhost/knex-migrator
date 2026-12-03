@@ -201,8 +201,8 @@ importers:
         specifier: ^4.4.3
         version: 4.4.3
       mysql2:
-        specifier: ^3.24.6
-        version: 3.24.6(@types/node@26.6.11)
+        specifier: ^3.25.0
+        version: 3.25.0(@types/node@26.6.11)
       semver:
         specifier: ^7.8.6
         version: 7.8.6
@@ -218,10 +218,10 @@ importers:
         version: 5.1.2(vitest@5.1.2)
       knex:
         specifier: 3.3.0
-        version: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.24.6(@types/node@26.6.11))
+        version: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.25.0(@types/node@26.6.11))
       knex2:
         specifier: npm:knex@2.4.2
-        version: knex@2.4.2(better-sqlite3@13.2.0)(mysql2@3.24.6(@types/node@26.6.11))
+        version: knex@2.4.2(better-sqlite3@13.2.0)(mysql2@3.25.0(@types/node@26.6.11))
       nconf:
         specifier: 0.13.0
         version: 0.13.0
@@ -1329,15 +1329,11 @@ packages:
     resolution: {integrity: sha512-at/ZndSy3xEGJ8i0ygALh8ru9qy7gWW1cmkaqBN29JmMlIvM//MEO9y1sk/avxuwnPcfhkejkLsuPxH81BrkSg==}
     engines: {node: '>=0.8.0'}
 
-  mysql2@3.24.6:
-    resolution: {integrity: sha512-enu73KhbAua2L3dIxjc6qg6ZJ7H3pt1BImZASWNWY5xSsmJ1ZuUPULTDGXgmJbI61vb+nJAG19IZclIq19UidQ==}
+  mysql2@3.25.0:
+    resolution: {integrity: sha512-uImBgrg4QjhwsTPT345hT0hBV55/QVX14AaO9J2H9qpVck6OCJ6w/j4tARZLdR0O0K91qtoE1C8YfTqg/I3j+A==}
     engines: {node: '>= 8.0'}
     peerDependencies:
       '@types/node': '>= 8'
-
-  named-placeholders@1.1.6:
-    resolution: {integrity: sha512-Tz09sEL2EEuv5fFowm419c1+a/jSMiBjI9gHxVLrVdbUkkNUUfjsVYs9pVZu5oCon/kmRh9TfLEObFtkVxmY0w==}
-    engines: {node: '>=8.0.0'}
 
   nan@2.30.0:
     resolution: {integrity: sha512-P5mokDkSvCGBz6mZDD/2l+w9QoICRXdCyZ9ONGmTePr40oihJg3Kpn0YU3twKd6PJnwSlLBWNQeOT6yWEV2c4A==}
@@ -1497,8 +1493,8 @@ packages:
     resolution: {integrity: sha512-J7ZjMvHd9O1fcT/5V09QWaaSl2BbWx3F6O08spde82Namf9UB0GxRVIPiNbVsdKkoizHiSpTodo3vp2bAy91MA==}
     engines: {node: '>=6.0.0'}
 
-  sql-escaper@1.9.1:
-    resolution: {integrity: sha512-4p522TVYaJXTbMlYgAwacjyg3EJyYe9KYWYlYJVwZG1YjtzxU5m5iSzsZoGI69Po7j3i/2tKlpZQi7uvhTL+WA==}
+  sql-escaper@1.10.0:
+    resolution: {integrity: sha512-VUdatKvOeFF4AWButQ2W0PhQ0qM2Umd30K4FojOsl/7NpW0Wu0NhRbzIQGoP+/4tjgjuXeGei+WZ6mvCTajcvw==}
     engines: {bun: '>=1.0.0', deno: '>=2.0.0', node: '>=12.0.0'}
 
   std-env@4.3.0:
@@ -2302,7 +2298,7 @@ snapshots:
     dependencies:
       '@keyv/serialize': 1.1.1
 
-  knex@2.4.2(better-sqlite3@13.2.0)(mysql2@3.24.6(@types/node@26.6.11)):
+  knex@2.4.2(better-sqlite3@13.2.0)(mysql2@3.25.0(@types/node@26.6.11)):
     dependencies:
       colorette: 2.0.19
       commander: 9.5.0
@@ -2320,11 +2316,11 @@ snapshots:
       tildify: 2.0.0
     optionalDependencies:
       better-sqlite3: 13.2.0
-      mysql2: 3.24.6(@types/node@26.6.11)
+      mysql2: 3.25.0(@types/node@26.6.11)
     transitivePeerDependencies:
       - supports-color
 
-  knex@3.3.0(better-sqlite3@13.2.0)(mysql2@3.24.6(@types/node@26.6.11)):
+  knex@3.3.0(better-sqlite3@13.2.0)(mysql2@3.25.0(@types/node@26.6.11)):
     dependencies:
       colorette: 2.0.19
       commander: 10.0.1
@@ -2342,7 +2338,7 @@ snapshots:
       tildify: 2.0.0
     optionalDependencies:
       better-sqlite3: 13.2.0
-      mysql2: 3.24.6(@types/node@26.6.11)
+      mysql2: 3.25.0(@types/node@26.6.11)
     transitivePeerDependencies:
       - supports-color
 
@@ -2457,7 +2453,7 @@ snapshots:
       rimraf: 2.4.5
     optional: true
 
-  mysql2@3.24.6(@types/node@26.6.11):
+  mysql2@3.25.0(@types/node@26.6.11):
     dependencies:
       '@types/node': 26.6.11
       aws-ssl-profiles: 1.1.2
@@ -2465,12 +2461,7 @@ snapshots:
       iconv-lite: 0.7.3
       long: 5.3.2
       lru.min: 1.1.5
-      named-placeholders: 1.1.6
-      sql-escaper: 1.9.1
-
-  named-placeholders@1.1.6:
-    dependencies:
-      lru.min: 1.1.5
+      sql-escaper: 1.10.0
 
   nan@2.30.0:
     optional: true
@@ -2648,7 +2639,7 @@ snapshots:
 
   source-map-js@1.2.4: {}
 
-  sql-escaper@1.9.1: {}
+  sql-escaper@1.10.0: {}
 
   std-env@4.3.0: {}
 
