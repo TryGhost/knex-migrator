@@ -230,6 +230,8 @@ knex-migrator reset --mgpath /path/to/project --force
 
 If a process exits while migrations are running, the migration lock may remain in place. Inspect the `migrations` and `migrations_lock` tables before forcing rollback or reset.
 
+`health` passes when a version has more migrations in the database than files on disk, and logs a warning. This lets older code start on a database that a newer release already migrated.
+
 ## JavaScript API
 
 ```js

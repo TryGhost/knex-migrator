@@ -151,8 +151,10 @@ declare class KnexMigrator {
     /**
      * Resolve when the database is initialised and fully migrated. Rejects with
      * a `DatabaseIsNotOkError` whose `code` is `DB_NOT_INITIALISED`,
-     * `DB_NEEDS_MIGRATION`, `MIGRATION_STATE_ERROR` or
-     * `MIGRATION_TABLE_IS_MISSING` otherwise.
+     * `DB_NEEDS_MIGRATION` or `MIGRATION_TABLE_IS_MISSING` otherwise. A
+     * version with more migrations in the database than files on disk is
+     * logged as a warning, so code can start on a database that a newer
+     * release migrated.
      */
     isDatabaseOK(): Promise<void>;
     /** Roll back migrations for the current version, or to `options.version`. */
