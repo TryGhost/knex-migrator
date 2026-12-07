@@ -121,6 +121,24 @@ module.exports = {
 
 `subfolder` is optional and defaults to `versions`.
 
+### Unreleased migrations
+
+Migrations that are not released yet can live in `versions/next` instead of a numbered folder, so they do not have to be moved when the release number changes. Set `nextVersion` to the version they will be released in. It must be a string, because a number such as `2.10` would lose its format:
+
+```js
+module.exports = {
+    // ...
+    currentVersion: '2.0',
+    nextVersion: '2.1'
+};
+```
+
+- `next` runs as part of the current version, after every numbered folder, and needs no `--force`.
+- Its migrations are recorded under `nextVersion`. When a release moves the files into `versions/2.1`, they are already recorded there and do not run again.
+- A release must move the files into the folder named by `nextVersion`. If they go into another folder, they run again.
+- Changing `nextVersion` while `next` holds migrations has the same effect: databases that already ran them run them again under the new version.
+- Without `nextVersion`, a `next` folder is ignored. A `next` folder without migration files is ignored too.
+
 ## Migration Structure
 
 The default migration layout separates one-time init scripts from versioned migrations.
