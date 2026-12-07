@@ -889,7 +889,7 @@ describe('KnexMigrator', function () {
     });
 
     describe('isDatabaseOK', function () {
-        it('reports when there are more migrations than files', function () {
+        it('warns when there are more migrations than files', function () {
             const knexMigrator = createKnexMigrator();
             const connection = createDestroyableConnection();
 
@@ -908,16 +908,13 @@ describe('KnexMigrator', function () {
                 },
             });
 
-            return knexMigrator
-                .isDatabaseOK()
-                .then(function () {
-                    expect.unreachable();
-                })
-                .catch(function (err) {
-                    expect(err).toBeInstanceOf(errors.DatabaseIsNotOkError);
-                    expect(err.code).toEqual('MIGRATION_STATE_ERROR');
-                    expect(connection.destroy.calledOnce).toEqual(true);
-                });
+            sinon.stub(logging, 'warn');
+
+            return knexMigrator.isDatabaseOK().then(function () {
+                expect(logging.warn.calledOnce).toEqual(true);
+                expect(logging.warn.firstCall.args[0]).toContain('1.0');
+                expect(connection.destroy.calledOnce).toEqual(true);
+            });
         });
 
         it('reports uninitialized mysql databases', function () {
