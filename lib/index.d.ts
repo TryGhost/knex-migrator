@@ -14,6 +14,11 @@ declare namespace KnexMigrator {
         currentVersion: string;
         /** Folder under `migrationPath` holding version folders. Defaults to `'versions'`. */
         subfolder?: string;
+        /**
+         * Version that migrations in the `next` folder are recorded under,
+         * e.g. `'2.1'`. Without it, a `next` folder is ignored.
+         */
+        nextVersion?: string;
     }
 
     /**
@@ -135,6 +140,7 @@ declare class KnexMigrator {
 
     executedFromShell: boolean | undefined;
     currentVersion: string;
+    nextVersion: string | undefined;
     migrationPath: string;
     subfolder: string;
     dbConfig: Knex.Config;

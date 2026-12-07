@@ -21,6 +21,7 @@ exports.writeMigratorConfig = function writeMigratorConfig(options) {
         database: config.get('database'),
         migrationPath: options.migrationPath,
         currentVersion: options.currentVersion,
+        nextVersion: options.nextVersion,
     };
 
     fs.writeFileSync(
