@@ -208,8 +208,8 @@ importers:
         version: 7.8.6
     devDependencies:
       '@tryghost/pro-ship':
-        specifier: 2.0.4
-        version: 2.0.4
+        specifier: 2.0.5
+        version: 2.0.5
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -675,8 +675,8 @@ packages:
   '@tryghost/pretty-stream@2.3.22':
     resolution: {integrity: sha512-UGXOdUVxE/+fs+tsYPVjizJDLBq2oQfKuwZuk6elecBMWqP0gzuRX3Rsc7NOJaFPSb28lEojHLto1PhnTXivDA==}
 
-  '@tryghost/pro-ship@2.0.4':
-    resolution: {integrity: sha512-tt6vcmI1m9ZyjhQ23FHDgQ6TmVzLqIWlw7PQ9nmOdce4iaW3RcxXZVIFnj90PvpmZdxX2j5Xl9KoMBOkqXwTxg==}
+  '@tryghost/pro-ship@2.0.5':
+    resolution: {integrity: sha512-3WeoGv5LIX0bfcFehm0ouarvAWD1TubWqlc14DgR0Jvsl7HjPDDo6ry6PZpKRqzbwAPFPrwAv3Mw/UgA4CKqbw==}
     engines: {node: '>=22.12.0'}
     hasBin: true
 
@@ -1936,7 +1936,7 @@ snapshots:
       lodash: 4.18.1
       prettyjson: 1.2.5
 
-  '@tryghost/pro-ship@2.0.4':
+  '@tryghost/pro-ship@2.0.5':
     dependencies:
       '@tryghost/root-utils': 2.4.0
       semver: 7.8.6
