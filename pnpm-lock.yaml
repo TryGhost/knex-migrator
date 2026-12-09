@@ -192,8 +192,8 @@ importers:
         specifier: ^3.4.8
         version: 3.4.8
       '@tryghost/logging':
-        specifier: ^6.1.0
-        version: 6.1.0
+        specifier: ^6.2.0
+        version: 6.2.0
       commander:
         specifier: ^15.1.0
         version: 15.1.0
@@ -654,8 +654,8 @@ packages:
   '@sinonjs/samsam@10.0.2':
     resolution: {integrity: sha512-8lVwD1Df1BmzoaOLhMcGGcz/Jyr5QY2KSB75/YK1QgKzoabTeLdIVyhXNZK9ojfSKSdirbXqdbsXXqP9/Ve8+A==}
 
-  '@tryghost/bunyan-rotating-filestream@0.0.29':
-    resolution: {integrity: sha512-6Nl2soTBK2P8V1iASgFSbWXnh74ShtHCR7UGyL5iveH4uIu7gOxrCBtmr26g90wL1phUly5r4cChwXu+Cb7F4A==}
+  '@tryghost/bunyan-rotating-filestream@0.0.30':
+    resolution: {integrity: sha512-nQ+BGimE6xrQFRp4EigSXmb0dviAtIuKs9i71RWWibQNRr/VIz8Vm3KNZFJh886gZlaqaQxgGrfqHQ7NA8E37A==}
 
   '@tryghost/database-info@2.4.0':
     resolution: {integrity: sha512-soe7+wjlnboxEELM8+dXRnVHQb+w7jCpEFwnZcdydsQLoYoczd+x7seuDVQ+/zPZyqBOZSQfxsNRa2etWVTfew==}
@@ -669,8 +669,8 @@ packages:
   '@tryghost/http-stream@2.4.1':
     resolution: {integrity: sha512-46EYUZ4sayaJ5rLM+FOU/qW5yAFZKd9WiLyLCvRVpjhrjjqOsCMV8Zn/nEFYDBYpvTADK8iqmEThS4onMvzr0w==}
 
-  '@tryghost/logging@6.1.0':
-    resolution: {integrity: sha512-bvlzwfLMDT7mHLPMN2q14EDwgwFb8BZxcBV1m6BJrI7uc47/G4P159DNMfhQ0dN7YLVDrnuyy3BXsNRj89PVoA==}
+  '@tryghost/logging@6.2.0':
+    resolution: {integrity: sha512-8+/GfD0JU2nNezqdqvNsSf/ARGxZ9pZyqF98H4TTD4LHWFYMwNL7SuGL3ZDL2IizeUBV1lw2p0k6AmRxkyDumA==}
 
   '@tryghost/pretty-stream@2.3.22':
     resolution: {integrity: sha512-UGXOdUVxE/+fs+tsYPVjizJDLBq2oQfKuwZuk6elecBMWqP0gzuRX3Rsc7NOJaFPSb28lEojHLto1PhnTXivDA==}
@@ -1895,7 +1895,7 @@ snapshots:
       '@sinonjs/commons': 3.0.1
       type-detect: 4.1.0
 
-  '@tryghost/bunyan-rotating-filestream@0.0.29':
+  '@tryghost/bunyan-rotating-filestream@0.0.30':
     dependencies:
       long-timeout: 0.1.1
 
@@ -1918,9 +1918,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@tryghost/logging@6.1.0':
+  '@tryghost/logging@6.2.0':
     dependencies:
-      '@tryghost/bunyan-rotating-filestream': 0.0.29
+      '@tryghost/bunyan-rotating-filestream': 0.0.30
       '@tryghost/http-stream': 2.4.1
       '@tryghost/pretty-stream': 2.3.22
       '@tryghost/root-utils': 2.4.0
