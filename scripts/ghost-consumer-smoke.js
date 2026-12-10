@@ -128,23 +128,23 @@ function getGhostVersions() {
     const versions = sortVersions(
         fs.readdirSync(versionsPath).filter((entry) => {
             return (
-                !entry.startsWith('.') && fs.statSync(path.join(versionsPath, entry)).isDirectory()
+                entry !== 'next' &&
+                !entry.startsWith('.') &&
+                fs.statSync(path.join(versionsPath, entry)).isDirectory()
             );
         }),
     ).filter((version) => {
         return semver.lte(semver.coerce(version), semver.coerce(ghostVersion));
     });
 
-    const currentVersion = versions[versions.length - 1];
     const previousVersion = versions[versions.length - 2];
 
-    if (!currentVersion || !previousVersion) {
-        fail('Could not determine Ghost migration versions from ' + versionsPath);
+    if (!previousVersion) {
+        fail('Could not determine Ghost rollback target from ' + versionsPath);
     }
 
     return {
         ghostVersion,
-        currentVersion,
         previousVersion,
     };
 }
@@ -203,7 +203,6 @@ function main() {
     console.log('Ghost NODE_OPTIONS: ' + (ghostNodeOptions || '(none)'));
     console.log('Ghost version: ' + versions.ghostVersion);
     console.log('Rollback target: ' + versions.previousVersion);
-    console.log('Forward target: ' + versions.currentVersion);
 
     try {
         runStep('Ghost migrate --init', ['migrate', '--mgpath', ghostCorePath, '--init'], env);
@@ -213,11 +212,7 @@ function main() {
             ['rollback', '--mgpath', ghostCorePath, '--force', '--v', versions.previousVersion],
             env,
         );
-        runStep(
-            'Ghost migrate to ' + versions.currentVersion,
-            ['migrate', '--mgpath', ghostCorePath, '--v', versions.currentVersion, '--force'],
-            env,
-        );
+        runStep('Ghost migrate forward', ['migrate', '--mgpath', ghostCorePath, '--force'], env);
         runStep('Ghost health after rollback/migrate', ['health', '--mgpath', ghostCorePath], env);
     } finally {
         if (!process.env.KEEP_GHOST_SMOKE_DB) {
