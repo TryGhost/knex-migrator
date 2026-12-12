@@ -201,8 +201,8 @@ importers:
         specifier: ^4.4.3
         version: 4.4.3
       mysql2:
-        specifier: ^3.26.1
-        version: 3.26.1(@types/node@26.6.11)
+        specifier: ^3.26.2
+        version: 3.26.2(@types/node@26.6.11)
       semver:
         specifier: ^7.8.6
         version: 7.8.6
@@ -218,10 +218,10 @@ importers:
         version: 5.1.2(vitest@5.1.2)
       knex:
         specifier: 3.3.0
-        version: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.26.1(@types/node@26.6.11))
+        version: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.26.2(@types/node@26.6.11))
       knex2:
         specifier: npm:knex@2.4.2
-        version: knex@2.4.2(better-sqlite3@13.2.0)(mysql2@3.26.1(@types/node@26.6.11))
+        version: knex@2.4.2(better-sqlite3@13.2.0)(mysql2@3.26.2(@types/node@26.6.11))
       nconf:
         specifier: 0.13.0
         version: 0.13.0
@@ -1329,8 +1329,8 @@ packages:
     resolution: {integrity: sha512-at/ZndSy3xEGJ8i0ygALh8ru9qy7gWW1cmkaqBN29JmMlIvM//MEO9y1sk/avxuwnPcfhkejkLsuPxH81BrkSg==}
     engines: {node: '>=0.8.0'}
 
-  mysql2@3.26.1:
-    resolution: {integrity: sha512-oaKGziozCVXn3/UQyGIvtSqdWyjbPx04+7/p9QAWOmPkUVSirQpzYaiT6stQys2dOeakrHvM4q46YUXpmUkt8w==}
+  mysql2@3.26.2:
+    resolution: {integrity: sha512-Xr9A6IBwkNP0CmJi62ylDJ11spBURZtlAg/A/HQihS1Dx4El1NqL3j4UQ41+Ch4Z832U/KBpuijeru0vZ0UC7A==}
     engines: {node: '>= 8.0'}
     peerDependencies:
       '@types/node': '>= 8'
@@ -2298,7 +2298,7 @@ snapshots:
     dependencies:
       '@keyv/serialize': 1.1.1
 
-  knex@2.4.2(better-sqlite3@13.2.0)(mysql2@3.26.1(@types/node@26.6.11)):
+  knex@2.4.2(better-sqlite3@13.2.0)(mysql2@3.26.2(@types/node@26.6.11)):
     dependencies:
       colorette: 2.0.19
       commander: 9.5.0
@@ -2316,11 +2316,11 @@ snapshots:
       tildify: 2.0.0
     optionalDependencies:
       better-sqlite3: 13.2.0
-      mysql2: 3.26.1(@types/node@26.6.11)
+      mysql2: 3.26.2(@types/node@26.6.11)
     transitivePeerDependencies:
       - supports-color
 
-  knex@3.3.0(better-sqlite3@13.2.0)(mysql2@3.26.1(@types/node@26.6.11)):
+  knex@3.3.0(better-sqlite3@13.2.0)(mysql2@3.26.2(@types/node@26.6.11)):
     dependencies:
       colorette: 2.0.19
       commander: 10.0.1
@@ -2338,7 +2338,7 @@ snapshots:
       tildify: 2.0.0
     optionalDependencies:
       better-sqlite3: 13.2.0
-      mysql2: 3.26.1(@types/node@26.6.11)
+      mysql2: 3.26.2(@types/node@26.6.11)
     transitivePeerDependencies:
       - supports-color
 
@@ -2453,7 +2453,7 @@ snapshots:
       rimraf: 2.4.5
     optional: true
 
-  mysql2@3.26.1(@types/node@26.6.11):
+  mysql2@3.26.2(@types/node@26.6.11):
     dependencies:
       '@types/node': 26.6.11
       aws-ssl-profiles: 1.1.2
