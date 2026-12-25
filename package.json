@@ -80,7 +80,7 @@
     "nconf": "0.13.0",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
-    "rimraf": "6.1.5",
+    "rimraf": "6.1.6",
     "sinon": "22.1.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
